@@ -1,50 +1,42 @@
 export default class Eren extends HTMLElement {
   static preffix = 'x'
 
+
   constructor() {
     super()
   }
 
 
-  static add(xec) {
+  static forge(xec) {
     // Define X Eren Component
+
     xec.observedAttributes = []
-    xec.observedObjects = []
+    xec.observedAttributesCallbacks = []
+
+    // Register observerAttributes (paths)
+    for (const [state, value] of Object.entries(xec.states)) {
+      if (state !== 'observedAttributes' && state !== 'observedAttributesCallbacks') {
+        xec.observedAttributes.push(state)
+        xec[state] = value
+      }
+    }
+
+    // Register observedAttributesCallbacks (paths)
+    for (const path of xec.paths) {
+      if (Array.isArray(path.to)) {
+        for (const to of path.to) {
+          xec.observedAttributesCallbacks.push({ [to]: path.do })
+        }
+      } else {
+        xec.observedAttributesCallbacks.push({ [path.to]: path.do })
+      }
+    }
+
+    delete xec.states
+    delete xec.paths
 
     customElements.define(`${Eren.preffix}-${xec.name.toLowerCase()}`, xec)
     console.log('Eren component registered:', xec.name)
-
-    const xeci = new xec()
-    for (const key of Object.keys(xeci)) {
-      if (key.startsWith('ª')) {
-        const attrName = key.substring(1)
-        xec.observedAttributes.push(attrName)
-      } else if (key.startsWith('º')) {
-        const objName = key.substring(1)
-        xec.observedObjects.push(objName)
-      }
-    }
-    console.log('Keys:', Object.entries(xeci), Object.entries(xec))
-  }
-
-
-  static react(todo) {
-    console.log('Eren React Todo registered:', todo)
-
-    this.observedAttributesCallbacks = []
-    this.observedObjectsCallbacks = []
-
-    for (const td of todo) {
-      
-    }
-    
-    // TODO: Register observedAttributes for attributes ª
-    console.log('Eren observedAttributes registered:', this.observedAttributes)
-    // TODO: Register observedAttributesCallbacks for attributes ª
-    console.log('Eren observedAttributesCallbacks registered:', this.observedAttributesCallbacks)
-
-    // TODO: Register attributes as members with ª preffix
-    // TODO: Register get & set for members º
   }
 
 
@@ -59,7 +51,7 @@ export default class Eren extends HTMLElement {
 
 
   connectedCallback() {
-
+    
   }
 
 
@@ -79,9 +71,9 @@ export default class Eren extends HTMLElement {
 
 
   attributeChangedCallback(name, prev, value) {
-    for (const oa of Eren.observedAttributesCallbacks) {
-      if (name === oa.name) oa.callback()
-    }
+    const oacbs = this.constructor.observedAttributesCallbacks
+    const targetOacb = oacbs.find(oacb => oacb.hasOwnProperty(name))
+    targetOacb[name]()
   }
 }
 

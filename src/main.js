@@ -3,46 +3,49 @@ import Eren from '../eren/main'
 
 
 class Component extends Eren {
-  ªattr1 = '1'
-  ªattr2 = '2'
-  ºobj1 = 1
-  ºobj2 = 2
-
   constructor() {
     super()
-
-    // react events
-    Eren.react([
-      {
-        to: [this.ºobj1, this.ªattr1],
-        do: () => console.log('React to ºobj1 & ªattr1')
-      },
-      {
-        to: [this.ºobj2, this.ªattr2],
-        do: () => console.log('React to ºobj2 & ªattr2')
-      }
-    ])
-
-    // render component html
-    Eren.render` 
-      <div></div>
-    `;
+  }
+  
+  static states = {
+    attr1: '1',
+    attr2: '2',
+    obj1: 1,
+    obj2: 2
   }
 
-  handleHelper1() { }
+  static paths = [
+    {
+      to: ["obj1", "attr1"],
+      do: () => {this.attr1 = 10; console.log(this.attr1)}
+    },
+    {
+      to: ["obj2", "attr2"],
+      do: () => console.log('React to ºobj2 & ªattr2')
+    }
+  ]
 
-  handleHelper2() { }
+  // render component html
+  // Eren.render` 
+  //   <div></div>
+  // `;
+
+  // handleHelper1() { }
+
+  // handleHelper2() { }
 }
 
-Eren.add(Component)
+Eren.forge(Component)
+
 
 
 document.querySelector('#app').innerHTML = /*html*/`
   <div>
     <x-component
-      a=1
-      b=2
-      c=3
+      obj1=1
+      attr1=2
+      obj2=3
+      attr2=4
     >
       Hello asdsadas
     </x-component>
